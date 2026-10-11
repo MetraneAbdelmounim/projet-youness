@@ -1,6 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
 import { I18nService } from '../../i18n/i18n.service';
+import { BackupService } from '../../services/backup.service';
+import { LoginService } from '../../services/login.service';
 import { TranslationKey } from '../../i18n/fr';
 import {
   AppSettings,
@@ -64,6 +66,11 @@ export class AdminSettingsComponent implements OnInit {
   testResult: MailTestResult | null = null;
   testRecipient = '';
 
+  backingUp = false;
+  restoring = false;
+  restoreFile: File | null = null;
+  confirmRestoreOpen = false;
+
   defaults: AppSettings | null = null;
   form: FormState = this.blank();
 
@@ -72,7 +79,9 @@ export class AdminSettingsComponent implements OnInit {
   constructor(
     private settings: SettingsService,
     private message: ToastrService,
-    private i18n: I18nService
+    private i18n: I18nService,
+    private backup: BackupService,
+    private login: LoginService
   ) {}
 
   ngOnInit(): void {
@@ -142,6 +151,46 @@ export class AdminSettingsComponent implements OnInit {
     if (key === 'alert.reminderIntervalMs') return `${Math.round(Number(value) / HOUR_MS)} h`;
     if (typeof value === 'boolean') return this.i18n.t(value ? 'common.yes' : 'common.no');
     return value === '' ? this.i18n.t('settings.emptyValue') : String(value);
+  }
+
+  async downloadBackup(): Promise<void> {
+    if (this.backingUp) return;
+    this.backingUp = true;
+    try {
+      await this.backup.download();
+      this.message.success(this.i18n.t('settings.backupDownloaded'));
+    } catch {
+      this.message.error(this.i18n.t('settings.backupFailed'));
+    } finally {
+      this.backingUp = false;
+    }
+  }
+
+  onRestoreFile(event: Event): void {
+    this.restoreFile = (event.target as HTMLInputElement).files?.[0] ?? null;
+  }
+
+  /**
+   * Replaces this environment's data with the archive's.
+   *
+   * The members collection is among what gets replaced, so the account doing
+   * this may not exist afterwards: the session is stale the moment it returns.
+   * A short pause lets the confirmation be read before the forced sign-out.
+   */
+  async restoreBackup(): Promise<void> {
+    if (!this.restoreFile || this.restoring) return;
+    this.restoring = true;
+    try {
+      await this.backup.restore(this.restoreFile);
+      this.confirmRestoreOpen = false;
+      this.message.success(this.i18n.t('settings.restoreDone'));
+      setTimeout(() => this.login.logout(), 2500);
+    } catch (err: any) {
+      this.confirmRestoreOpen = false;
+      this.message.error(err?.error?.error || this.i18n.t('settings.restoreFailed'));
+    } finally {
+      this.restoring = false;
+    }
   }
 
   save(): void {

@@ -480,6 +480,22 @@ export const fr = {
     'Les membres dont la notification est activée. Les administrateurs les reçoivent pour tous les projets ; les autres membres, uniquement pour les projets qui leur sont assignés. Vérifiez-le dans',
   'settings.recipientsLink': 'Utilisateurs',
   'settings.modified': 'modifié',
+  'settings.backupTitle': 'Sauvegarde et restauration',
+  'settings.backupSubtitle':
+    "Déplacer l'installation vers une autre machine, sans rien ressaisir.",
+  'settings.backupDownloadHint':
+    'Télécharge un fichier .bkp contenant toutes les données : projets, stations, utilisateurs, réglages, licence et historique des mesures.',
+  'settings.backupDownload': 'Télécharger la sauvegarde',
+  'settings.backupDownloaded': 'Sauvegarde téléchargée',
+  'settings.backupFailed': 'Téléchargement de la sauvegarde impossible',
+  'settings.restoreHint':
+    "Restaure un fichier .bkp sur cette machine. Possible uniquement sur un environnement neuf, sans projet ni station : tout est remplacé, y compris les comptes.",
+  'settings.restore': 'Restaurer',
+  'settings.restoreConfirmTitle': 'Restaurer cette sauvegarde ?',
+  'settings.restoreConfirmBody':
+    "Toutes les données de cet environnement seront remplacées par le contenu du fichier.",
+  'settings.restoreDone': 'Restauration terminée. Reconnexion nécessaire…',
+  'settings.restoreFailed': 'La restauration a échoué.',
   'settings.emptyValue': '(vide)',
 
   // ── PDF report ────────────────────────────────────────────────────────────

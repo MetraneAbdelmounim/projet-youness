@@ -475,6 +475,21 @@ export const en: Dictionary = {
     'Members with notifications enabled. Administrators receive them for every project; other members only for the projects assigned to them. Check this under',
   'settings.recipientsLink': 'Users',
   'settings.modified': 'modified',
+  'settings.backupTitle': 'Backup and restore',
+  'settings.backupSubtitle': 'Move the installation to another machine without re-entering anything.',
+  'settings.backupDownloadHint':
+    'Downloads a .bkp file holding everything: projects, stations, users, settings, licence and measurement history.',
+  'settings.backupDownload': 'Download the backup',
+  'settings.backupDownloaded': 'Backup downloaded',
+  'settings.backupFailed': 'Could not download the backup',
+  'settings.restoreHint':
+    'Restores a .bkp file onto this machine. Only possible on a fresh environment with no project or station: everything is replaced, accounts included.',
+  'settings.restore': 'Restore',
+  'settings.restoreConfirmTitle': 'Restore this backup?',
+  'settings.restoreConfirmBody':
+    "This environment's data will be replaced by the file's contents.",
+  'settings.restoreDone': 'Restore complete. You need to sign in again…',
+  'settings.restoreFailed': 'The restore failed.',
   'settings.emptyValue': '(empty)',
 
   // ── PDF report ────────────────────────────────────────────────────────────

@@ -213,5 +213,57 @@
         </p>
       </div>
     </section>
+
+    <!-- Backup & restore. Spans both columns: it concerns the whole
+         installation, not the mail or scheduling blocks beside it. -->
+    <section class="card p-6 lg:col-span-2">
+      <header class="mb-5">
+        <h2 class="text-lg font-semibold text-ink">{{ 'settings.backupTitle' | t }}</h2>
+        <p class="mt-1 text-sm text-ink-muted">{{ 'settings.backupSubtitle' | t }}</p>
+      </header>
+
+      <div class="grid gap-5 sm:grid-cols-2">
+        <div class="rounded-xl border border-line p-4">
+          <p class="text-xs text-ink-secondary">{{ 'settings.backupDownloadHint' | t }}</p>
+          <button type="button" class="btn btn-ghost mt-3" (click)="downloadBackup()"
+                  [disabled]="backingUp">
+            <svg *ngIf="backingUp" class="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+            </svg>
+            {{ (backingUp ? 'common.loading' : 'settings.backupDownload') | t }}
+          </button>
+        </div>
+
+        <div class="rounded-xl border border-crit/30 bg-crit-soft p-4">
+          <p class="text-xs text-crit">{{ 'settings.restoreHint' | t }}</p>
+          <div class="mt-3 flex flex-wrap items-center gap-2">
+            <input type="file" accept=".bkp" class="field max-w-[15rem]"
+                   (change)="onRestoreFile($event)" />
+            <button type="button" class="btn btn-danger"
+                    [disabled]="!restoreFile || restoring"
+                    (click)="confirmRestoreOpen = true">
+              {{ 'settings.restore' | t }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
   </form>
 </div>
+
+<!-- Restoring replaces every account, so it is never a single click. -->
+<app-modal [open]="confirmRestoreOpen" (closed)="confirmRestoreOpen = false"
+           [title]="'settings.restoreConfirmTitle' | t" size="sm">
+  <p class="text-sm text-ink-secondary">
+    {{ 'settings.restoreConfirmBody' | t }} {{ 'common.irreversible' | t }}
+  </p>
+  <ng-container modalFooter>
+    <button type="button" class="btn btn-ghost" (click)="confirmRestoreOpen = false">
+      {{ 'common.cancel' | t }}
+    </button>
+    <button type="button" class="btn btn-danger" [disabled]="restoring" (click)="restoreBackup()">
+      {{ (restoring ? 'common.loading' : 'settings.restore') | t }}
+    </button>
+  </ng-container>
+</app-modal>

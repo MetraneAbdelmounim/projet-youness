@@ -19,6 +19,7 @@ const panneauRoute = require('./panneau/panneauRoute');
 const memberRoute = require('./member/memberRoute');
 const projectRoute = require('./project/projectRoute');
 const settingsRoute = require('./settings/settingsRoute');
+const backupRoute = require('./backup/backupRoute');
 
 const app = express();
 const STATIC_ROOT = path.join(__dirname, 'public/browser');
@@ -102,6 +103,7 @@ app.use('/api/modems', modemRoute);
 app.use('/api/panneaus', panneauRoute);
 app.use('/api/projects', projectRoute);
 app.use('/api/settings', settingsRoute);
+app.use('/api/backup', backupRoute);
 
 app.use('/api', (req, res) => res.status(404).json({ error: 'Route introuvable' }));
 
