@@ -3,9 +3,9 @@
 import asyncio
 import logging
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Dict, Optional, Tuple
+from typing import Dict, List, Optional, Tuple
 from zoneinfo import ZoneInfo
 
 import aiohttp
@@ -21,6 +21,9 @@ class Weather:
     avg_cloud_cover: float
     sunshine_hours: float
     remaining_sun_hours: float
+    # Sunshine hours for tomorrow onward, today excluded. Used to tell whether a
+    # weak bank has any prospect of recharging before someone must intervene.
+    next_days_sunshine_hours: List[float] = field(default_factory=list)
 
 
 _cache: Dict[Tuple[float, float], Tuple[float, Weather]] = {}
@@ -37,7 +40,10 @@ def _parse(payload: dict) -> Weather:
     now = datetime.now(tz)
 
     daily = payload.get("daily", {})
-    sunshine_hours = (daily.get("sunshine_duration") or [0])[0] / 3600.0
+    sunshine_seconds = daily.get("sunshine_duration") or [0]
+    sunshine_hours = (sunshine_seconds[0] or 0) / 3600.0
+    # Index 0 is today, so the outlook starts at 1.
+    next_days_sunshine_hours = [(value or 0) / 3600.0 for value in sunshine_seconds[1:]]
 
     sunset_values = daily.get("sunset") or []
     # open-meteo returns local wall-clock times; attach the reported zone so the
@@ -72,6 +78,7 @@ def _parse(payload: dict) -> Weather:
         ),
         sunshine_hours=sunshine_hours,
         remaining_sun_hours=max(0.0, (sunset - now).total_seconds() / 3600.0),
+        next_days_sunshine_hours=next_days_sunshine_hours,
     )
 
 
@@ -102,6 +109,7 @@ async def get(session: aiohttp.ClientSession, lat: float, lon: float) -> Optiona
             "current": "cloudcover,temperature_2m",
             "daily": "sunshine_duration,sunset",
             "hourly": "cloudcover,temperature_2m",
+            "forecast_days": config.FORECAST_DAYS,
             "timezone": "auto",
         }
 

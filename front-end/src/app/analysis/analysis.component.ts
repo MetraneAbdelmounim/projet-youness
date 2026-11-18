@@ -100,8 +100,17 @@ export class AnalysisComponent implements OnInit, OnDestroy {
    * known performance — a station that is down has no current forecast, and
    * folding it into "élevée" would overstate the health of the fleet.
    */
-  get counts(): { up: number; medium: number; down: number; offline: number } {
-    const tally = { up: 0, medium: 0, down: 0, offline: 0 };
+  /**
+   * Fleet tally.
+   *
+   * `up`/`medium`/`down`/`offline` partition the fleet and must keep summing
+   * to the station count — the PDF summary reconciles them. `replace` is
+   * deliberately outside that partition: a bank needing replacement is already
+   * counted under its performance band, so it is reported separately rather
+   * than folded in.
+   */
+  get counts(): { up: number; medium: number; down: number; offline: number; replace: number } {
+    const tally = { up: 0, medium: 0, down: 0, offline: 0, replace: 0 };
     for (const site of this.sites) {
       if (!site.status) {
         tally.offline++;
@@ -110,6 +119,8 @@ export class AnalysisComponent implements OnInit, OnDestroy {
       if (site.lastAnalysis?.performance === 'UP') tally.up++;
       else if (site.lastAnalysis?.performance === 'MEDIUM') tally.medium++;
       else if (site.lastAnalysis?.performance === 'DOWN') tally.down++;
+
+      if (site.lastAnalysis?.replace_battery) tally.replace++;
     }
     return tally;
   }

@@ -18,11 +18,13 @@ const REASON_DOWN = 'Station is DOWN (no ping response)';
 const REASON_STALE = 'No recent MPPT reading';
 const REASON_LOW = 'Low predicted voltage';
 const REASON_PANNEAU_DOWN = 'Panneau is DOWN (no ping response)';
+const REASON_BATTERY_REPLACE = 'Battery weak with no sunlight forecast';
 
 const REASON_LABELS = {
   [REASON_DOWN]: 'Injoignable',
   [REASON_STALE]: 'Aucun relevé récent',
   [REASON_LOW]: 'Tension prévue faible',
+  [REASON_BATTERY_REPLACE]: 'Batterie à remplacer',
   [REASON_PANNEAU_DOWN]: 'Injoignable',
 };
 
@@ -39,6 +41,7 @@ const REASON_TONES = {
   [REASON_DOWN]: 'crit',
   [REASON_STALE]: 'warn',
   [REASON_LOW]: 'warn',
+  [REASON_BATTERY_REPLACE]: 'crit',
   [REASON_PANNEAU_DOWN]: 'crit',
 };
 
@@ -111,6 +114,10 @@ function siteReason(site, staleBefore) {
   ) {
     return REASON_STALE;
   }
+
+  // Ranked above the generic low-voltage warning: both conditions can hold at
+  // once, and "this bank will not recover on its own" is the actionable one.
+  if (site.lastAnalysis?.replace_battery) return REASON_BATTERY_REPLACE;
 
   if (site.lastAnalysis?.performance === 'DOWN') return REASON_LOW;
 
@@ -223,6 +230,7 @@ async function runAlertSweep() {
       const down = alerts.filter((a) => a.reason === REASON_DOWN).length;
       const stale = alerts.filter((a) => a.reason === REASON_STALE).length;
       const weak = alerts.filter((a) => a.reason === REASON_LOW).length;
+      const replace = alerts.filter((a) => a.reason === REASON_BATTERY_REPLACE).length;
 
       // Counts first: an operator opening this on a phone needs the scale of
       // the problem before the detail of it.
@@ -232,6 +240,7 @@ async function runAlertSweep() {
           down ? mailer.stat(down, 'Injoignables', 'crit') : null,
           stale ? mailer.stat(stale, 'Sans relevé', 'warn') : null,
           weak ? mailer.stat(weak, 'Tension faible', 'warn') : null,
+          replace ? mailer.stat(replace, 'Batteries à remplacer', 'crit') : null,
         ].filter(Boolean)
       );
 
@@ -242,7 +251,9 @@ async function runAlertSweep() {
           accent: 'crit',
           title: `${alerts.length} équipement(s) à vérifier`,
           subtitle: projects,
-          preheader: `${down} injoignable(s), ${stale} sans relevé récent, ${weak} sous tension faible.`,
+          preheader:
+            `${down} injoignable(s), ${stale} sans relevé récent, ${weak} sous tension faible` +
+            (replace ? `, ${replace} batterie(s) à remplacer.` : '.'),
           body:
             summary +
             '<div style="height:16px;font-size:0;line-height:0;">&nbsp;</div>' +
@@ -255,6 +266,15 @@ async function runAlertSweep() {
                 { text: REASON_LABELS[a.reason] || a.reason, tone: REASON_TONES[a.reason] || 'crit' },
               ])
             ) +
+            (replace
+              ? `<div style="margin:16px 0 0;padding:12px 14px;border-radius:8px;` +
+                `background:#fdecec;border:1px solid #f5c2c2;font:400 13px/1.5 -apple-system,` +
+                `BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#7d2020;">` +
+                `<strong>Batterie à remplacer :</strong> ces batteries terminent la journée dans ` +
+                `le bas de leur plage utile et aucun ensoleillement exploitable n'est prévu sur ` +
+                `les deux prochains jours. Elles ne se rechargeront pas d'elles-mêmes : ` +
+                `prévoyez un remplacement ou une recharge sur site.</div>`
+              : '') +
             (alerts.length > MAX_ROWS
               ? `<div style="padding:12px 2px 0;font:400 12px -apple-system,BlinkMacSystemFont,` +
                 `'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#647287;">` +
@@ -281,4 +301,4 @@ async function runAlertSweep() {
   }
 }
 
-module.exports = { runAlertSweep };
+module.exports = { runAlertSweep, REASON_BATTERY_REPLACE };

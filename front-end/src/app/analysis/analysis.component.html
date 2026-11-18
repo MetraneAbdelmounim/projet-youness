@@ -24,7 +24,10 @@
 </app-page-header>
 
   <!-- Fleet summary. Counts belong in tiles, not in a chart. -->
-  <div *ngIf="!spinnerSite && sites.length" class="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-5">
+  <!-- Both class names are written out literally so the CSS build sees them;
+       composed in TypeScript they would never be generated. -->
+  <div *ngIf="!spinnerSite && sites.length" class="mb-6 grid grid-cols-2 gap-4"
+       [ngClass]="counts.replace ? 'lg:grid-cols-6' : 'lg:grid-cols-5'">
     <app-stat-tile [label]="'dashboard.stations' | t" [value]="sites.length" icon="🔌"></app-stat-tile>
     <app-stat-tile [label]="'analysis.high' | t" [value]="counts.up" tone="good" icon="📈"></app-stat-tile>
     <app-stat-tile [label]="'analysis.medium' | t" [value]="counts.medium" tone="warn" icon="➖"></app-stat-tile>
@@ -32,6 +35,10 @@
     <app-stat-tile [label]="'analysis.noForecast' | t" [value]="counts.offline"
                    [tone]="counts.offline ? 'neutral' : 'default'" icon="🚫"
                    [hint]="'analysis.offlineStations' | t"></app-stat-tile>
+    <!-- Shown only when it applies: outside the performance partition, it would
+         otherwise invite the reader to add it to the other four. -->
+    <app-stat-tile *ngIf="counts.replace" [label]="'analysis.replaceBattery' | t"
+                   [value]="counts.replace" tone="crit" icon="🔋"></app-stat-tile>
   </div>
 
   <div *ngIf="spinnerSite" class="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">

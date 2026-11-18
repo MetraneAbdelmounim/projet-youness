@@ -48,6 +48,26 @@ export class SiteAnalysisComponent {
   }
 
 
+  /**
+   * Whether this bank should be replaced rather than waited on.
+   *
+   * Gated on reachability for the same reason the rest of the card is: the
+   * stored verdict was derived from a reading that no longer applies once the
+   * station stops answering.
+   */
+  get replaceBattery(): boolean {
+    return this.reachable && !!this.analysis?.replace_battery;
+  }
+
+  /** Charge remaining as a percentage of the chemistry's usable resting range. */
+  get batteryLevelPercent(): number {
+    return Math.round((this.analysis?.battery_level ?? 0) * 100);
+  }
+
+  get darkDaysAhead(): number {
+    return this.analysis?.sun_outlook?.dark_days_ahead ?? 0;
+  }
+
   get performanceLabelKey(): TranslationKey {
     return (
       {

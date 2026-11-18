@@ -78,3 +78,24 @@ RECOVERY_POLL_SECONDS = _int("RECOVERY_POLL_SECONDS", 5)
 # 30s, not 15s: these controllers serve their web UI slowly, and a station that
 # was restarted moments earlier needs time to come back before its page loads.
 REFRESH_TIMEOUT_MS = _int("REFRESH_TIMEOUT_MS", 30000)
+
+# --- Weak battery / replacement advisory -----------------------------------
+# A bank is "weak" when its resting level has fallen into the bottom of the
+# usable range for its chemistry, expressed as a fraction of that range:
+# 0.35 means the bottom third. Measured against the predicted resting voltage
+# rather than the live reading, because a bank under charge reads high at midday
+# however worn it is.
+BATTERY_WEAK_LEVEL = _float("BATTERY_WEAK_LEVEL", 0.35)
+
+# --- Sunlight outlook ------------------------------------------------------
+# Below this much actual sunshine, a day will not meaningfully recharge a bank.
+# An overcast Montreal day measures near zero; a clear winter one around six.
+DARK_DAY_SUNSHINE_HOURS = _float("DARK_DAY_SUNSHINE_HOURS", 1.5)
+# Consecutive sunless days ahead that, on a weak bank, call for replacement.
+DARK_DAYS_REQUIRED = _int("DARK_DAYS_REQUIRED", 2)
+# Days of forecast to request: today, plus every day the outlook must cover.
+#
+# Raised to fit rather than trusted as given. The outlook declines to judge on a
+# short forecast, so a FORECAST_DAYS set below what DARK_DAYS_REQUIRED needs
+# would disable the replacement advisory outright, and do it silently.
+FORECAST_DAYS = max(_int("FORECAST_DAYS", 3), DARK_DAYS_REQUIRED + 1)

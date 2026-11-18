@@ -163,6 +163,12 @@ export const en: Dictionary = {
   'analysis.computedAt': 'Computed {time}',
   'analysis.unavailableTitle': 'Analysis unavailable',
   'analysis.waitingFirstReading': 'Waiting for a first reading from the station.',
+  'analysis.replaceBattery': 'Battery needs replacing',
+  'analysis.replaceBatteryHint':
+    'At {level}% of its usable range, with no usable sunlight forecast for the next ' +
+    '{days} days: this battery will not recharge on its own. Plan a replacement or ' +
+    'an on-site charge.',
+  'analysis.batteryLevel': 'Battery level',
   'analysis.offlineRecompute': 'The station is not responding — the forecast will be recomputed when it returns.',
   'login.badge': 'Continuous monitoring',
   'login.heroLine1': 'Your solar stations,',

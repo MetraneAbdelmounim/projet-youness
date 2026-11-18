@@ -10,6 +10,7 @@ from a zero voltage.
 from datetime import datetime, timezone
 from typing import Optional
 
+import config
 from mppt import MpptReading
 from weather import Weather
 
@@ -41,14 +42,20 @@ RESTING_BOUNDS_PER_12V = {
 NOMINAL_BANDS = ((9.0, 17.0, 1), (18.0, 34.0, 2), (36.0, 68.0, 4))
 
 
-def battery_bounds(voltage: float, battery_type: str) -> tuple:
+def nominal_blocks(voltage: float) -> int:
     """
-    Resting voltage range for the bank this reading came from.
+    How many series 12 V blocks a measured voltage implies.
 
-    The nominal system voltage is inferred from the measurement rather than
-    configured, so a 12 V or 48 V site is handled without extra setup.
+    Inferred from the measurement rather than configured, so a 12, 24 or 48 V
+    site is handled without extra setup. Thresholds expressed per block can
+    then be compared across a mixed fleet.
     """
-    blocks = next((b for low, high, b in NOMINAL_BANDS if low <= voltage <= high), 2)
+    return next((b for low, high, b in NOMINAL_BANDS if low <= voltage <= high), 2)
+
+
+def battery_bounds(voltage: float, battery_type: str) -> tuple:
+    """Resting voltage range for the bank this reading came from."""
+    blocks = nominal_blocks(voltage)
     floor, full = RESTING_BOUNDS_PER_12V.get(
         (battery_type or "AGM").upper(), RESTING_BOUNDS_PER_12V["AGM"]
     )
@@ -115,6 +122,59 @@ def predicted_resting_voltage(
     return round(min(max(predicted, floor), full), 2)
 
 
+def battery_level(
+    voltage: Optional[float], predicted: Optional[float], battery_type: str
+) -> Optional[float]:
+    """
+    Where the bank sits in its usable resting range, from 0 (empty) to 1 (full).
+
+    Judged on the predicted resting voltage rather than the live reading: a bank
+    under charge reads near its absorption setpoint at midday however worn it
+    is, so a live reading would call almost every bank healthy at noon and weak
+    at dawn. Falls back to the measurement when no prediction is available.
+    """
+    reference = predicted if predicted is not None else voltage
+    if reference is None:
+        return None
+
+    floor, full = battery_bounds(reference, battery_type)
+    span = full - floor
+    if span <= 0:
+        return None
+
+    return round(min(max((reference - floor) / span, 0.0), 1.0), 3)
+
+
+def sun_outlook(weather: Weather) -> dict:
+    """
+    Whether the days ahead can recharge a bank, or whether nobody should count
+    on the sun.
+
+    `sunshine_duration` is measured sunshine, not daylight: an overcast day
+    reports near zero while a clear winter one reports several hours, which is
+    exactly the distinction that matters to a solar-charged station.
+    """
+    required = config.DARK_DAYS_REQUIRED
+    hours = [float(h) for h in (weather.next_days_sunshine_hours or [])[:required]]
+
+    # Short of a full outlook, no claim is made: a missing forecast is not a
+    # sunless one, and must not trigger a replacement.
+    if len(hours) < required:
+        return {
+            "next_days_sunshine_hours": [round(h, 2) for h in hours],
+            "dark_days_ahead": 0,
+            "dark": False,
+        }
+
+    dark_days = sum(1 for h in hours if h < config.DARK_DAY_SUNSHINE_HOURS)
+
+    return {
+        "next_days_sunshine_hours": [round(h, 2) for h in hours],
+        "dark_days_ahead": dark_days,
+        "dark": dark_days >= required,
+    }
+
+
 def compute(reading: MpptReading, weather: Weather, battery_type: str) -> dict:
     voltage = reading.Battery_Voltage
 
@@ -140,6 +200,13 @@ def compute(reading: MpptReading, weather: Weather, battery_type: str) -> dict:
 
     predicted = predicted_resting_voltage(voltage, charge_ratio, temp_loss, battery_type)
 
+    # A weak bank with sun coming will recharge itself; a weak bank with none
+    # coming will keep draining until someone attends to it. Only the pair is
+    # worth waking a technician for.
+    level = battery_level(voltage, predicted, battery_type)
+    outlook = sun_outlook(weather)
+    weak = level is not None and level <= config.BATTERY_WEAK_LEVEL
+
     return {
         "temperature_ext": round(weather.avg_temperature, 2),
         "avg_remaining_cloud": round(weather.avg_cloud_cover, 2),
@@ -152,16 +219,35 @@ def compute(reading: MpptReading, weather: Weather, battery_type: str) -> dict:
         "predicted_end_day_voltage": predicted,
         "current_battery_voltage": voltage,
         "performance": performance,
+        "battery_level": level,
+        "battery_weak": weak,
+        "sun_outlook": outlook,
+        "replace_battery": bool(weak and outlook["dark"]),
         "computedAt": datetime.now(timezone.utc),
     }
 
 
 def unknown(battery_type: str, voltage: Optional[float] = None) -> dict:
-    """Placeholder used when a device or the forecast could not be read."""
+    """
+    Placeholder used when a device or the forecast could not be read.
+
+    Carries the same keys as a real result, set to "nothing known": a consumer
+    that checked only for truthiness would otherwise read a missing
+    `replace_battery` the same way as a false one, and an absent verdict is not
+    a clean bill of health.
+    """
     return {
         "battery_type": (battery_type or "AGM").lower(),
         "current_battery_voltage": voltage,
         "predicted_end_day_voltage": None,
         "performance": "UNKNOWN",
+        "battery_level": None,
+        "battery_weak": False,
+        "sun_outlook": {
+            "next_days_sunshine_hours": [],
+            "dark_days_ahead": 0,
+            "dark": False,
+        },
+        "replace_battery": False,
         "computedAt": datetime.now(timezone.utc),
     }

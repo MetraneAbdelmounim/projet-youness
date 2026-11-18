@@ -51,9 +51,19 @@
           </div>
           <!-- Hidden while the station is down: the forecast describes a
                reading that no longer holds. -->
-          <app-status-chip *ngIf="site.status && site.lastAnalysis?.performance"
-                           [label]="performanceLabel(site)"
-                           [tone]="performanceTone(site)"></app-status-chip>
+          <div class="flex flex-col items-end gap-1.5">
+            <app-status-chip *ngIf="site.status && site.lastAnalysis?.performance"
+                             [label]="performanceLabel(site)"
+                             [tone]="performanceTone(site)"></app-status-chip>
+            <!-- The dashboard is the first screen anyone opens, so the one
+                 finding that needs a site visit is surfaced here too. -->
+            <span *ngIf="site.status && site.lastAnalysis?.replace_battery"
+                  class="chip chip-crit" [title]="'analysis.replaceBatteryHint' | t: {
+                    level: ((site.lastAnalysis!.battery_level || 0) * 100).toFixed(0),
+                    days: site.lastAnalysis!.sun_outlook?.dark_days_ahead || 0 }">
+              🔋 {{ 'analysis.replaceBattery' | t }}
+            </span>
+          </div>
         </div>
 
         <app-site-data class="mt-5 block" [reading]="site.lastReading"></app-site-data>

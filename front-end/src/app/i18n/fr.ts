@@ -166,6 +166,12 @@ export const fr = {
   'analysis.unavailableTitle': 'Analyse indisponible',
   'analysis.waitingFirstReading': "En attente d'un premier relevé de la station.",
   'analysis.offlineRecompute': 'La station ne répond pas — la prévision sera recalculée à son retour.',
+  'analysis.replaceBattery': 'Batterie à remplacer',
+  'analysis.replaceBatteryHint':
+    "Niveau à {level} % de la plage utile et aucun ensoleillement exploitable prévu sur " +
+    "les {days} prochains jours : cette batterie ne se rechargera pas d'elle-même. " +
+    'Prévoyez son remplacement ou une recharge sur site.',
+  'analysis.batteryLevel': 'Niveau de la batterie',
   'login.badge': 'Supervision en continu',
   'login.heroLine1': 'Vos stations solaires,',
   'login.heroLine2': 'sous contrôle.',

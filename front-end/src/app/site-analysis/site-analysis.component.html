@@ -1,4 +1,19 @@
 <ng-container *ngIf="available; else unavailable">
+
+  <!-- Leads the card rather than sitting among the metrics: this is the one
+       finding here that calls for someone to go out to the station, and the
+       forecast figures below are only its justification. -->
+  <div *ngIf="replaceBattery" role="alert"
+       class="mb-4 flex items-start gap-3 rounded-xl border border-crit/40 bg-crit-soft px-4 py-3">
+    <span class="text-xl leading-none" aria-hidden="true">🔋</span>
+    <div class="min-w-0">
+      <p class="text-sm font-semibold text-crit">{{ 'analysis.replaceBattery' | t }}</p>
+      <p class="mt-1 text-xs leading-relaxed text-crit">
+        {{ 'analysis.replaceBatteryHint' | t: { level: batteryLevelPercent, days: darkDaysAhead } }}
+      </p>
+    </div>
+  </div>
+
   <dl class="grid grid-cols-2 gap-x-4 gap-y-3">
     <div *ngFor="let metric of metrics" class="min-w-0">
       <dt class="flex items-center gap-1.5 text-xs text-ink-muted">

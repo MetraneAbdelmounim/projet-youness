@@ -23,6 +23,19 @@ export interface Reading {
 
 export type Performance = 'UP' | 'MEDIUM' | 'DOWN' | 'UNKNOWN';
 
+/**
+ * How the days ahead look for a solar-charged bank.
+ *
+ * Sunshine hours, not daylight hours: an overcast day reports near zero while a
+ * clear winter one reports several, which is the distinction that decides
+ * whether a depleted bank can recover without someone attending to it.
+ */
+export interface SunOutlook {
+  next_days_sunshine_hours: number[];
+  dark_days_ahead: number;
+  dark: boolean;
+}
+
 export interface Analysis {
   temperature_ext?: number;
   avg_remaining_cloud?: number;
@@ -35,6 +48,21 @@ export interface Analysis {
   predicted_end_day_voltage?: number | null;
   current_battery_voltage?: number | null;
   performance: Performance;
+
+  /** Position in the chemistry's usable resting range, 0 (empty) to 1 (full). */
+  battery_level?: number | null;
+  battery_weak?: boolean;
+  sun_outlook?: SunOutlook;
+
+  /**
+   * Weak bank *and* no sunlight coming — the pair, not either alone.
+   *
+   * A weak bank under a clear forecast recharges itself, and a sunless week
+   * does a healthy bank no harm. Only together do they mean the bank will keep
+   * draining until someone replaces or recharges it.
+   */
+  replace_battery?: boolean;
+
   computedAt?: string;
 }
 
