@@ -246,7 +246,7 @@ async function runAlertSweep() {
 
       const sent = await mailer.send({
         to: email,
-        subject: `InfraPulse — ${alerts.length} alerte(s) · ${projects}`,
+        subject: `OT EnerPulse — ${alerts.length} alerte(s) · ${projects}`,
         html: mailer.layout({
           accent: 'crit',
           title: `${alerts.length} équipement(s) à vérifier`,

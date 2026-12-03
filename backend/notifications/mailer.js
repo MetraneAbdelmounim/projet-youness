@@ -86,7 +86,7 @@ async function verifyAndSend({ host, port, secure, user, pass, from, to }) {
     const info = await client.sendMail({
       from,
       to,
-      subject: 'InfraPulse — Test de configuration SMTP',
+      subject: 'OT EnerPulse — Test de configuration SMTP',
       html: template.layout({
         accent: 'good',
         title: 'Test SMTP réussi',

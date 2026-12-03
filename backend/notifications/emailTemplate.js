@@ -19,6 +19,9 @@ const SURFACE = '#ffffff';
 const PAGE = '#f4f7fb';
 
 const NAVY = '#14385f';
+// Brand orange, in the deeper cut the logo uses for type: the lighter #FF7900
+// does not hold 4.5:1 against white at 13px.
+const ORANGE = '#D45F00';
 
 /** Each tone pairs an ink with its own tint; both are legible on white. */
 const TONES = {
@@ -143,8 +146,8 @@ function layout({ title, subtitle, preheader, accent = 'neutral', body, footer }
   <tr><td style="height:4px;background:${tone.ink};font-size:0;line-height:0;">&nbsp;</td></tr>
 
   <tr><td style="padding:20px 24px 0;">
-    <div style="font:700 13px ${FONT};color:${NAVY};letter-spacing:.3px;">InfraPulse</div>
-    <div style="font:400 11px ${FONT};color:${INK_MUTED};padding-top:2px;">Supervision des stations</div>
+    <div style="font:700 13px ${FONT};color:${INK};letter-spacing:.3px;"><span style="color:${ORANGE};">OT</span> Ener<span style="color:${ORANGE};">Pulse</span></div>
+    <div style="font:400 11px ${FONT};color:${INK_MUTED};padding-top:2px;">Supervision énergétique des stations de collecte</div>
   </td></tr>
 
   <tr><td style="padding:14px 24px 0;">

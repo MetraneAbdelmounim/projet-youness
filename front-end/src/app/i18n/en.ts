@@ -44,7 +44,6 @@ export const en: Dictionary = {
   'common.genericError': 'Something went wrong.',
 
   // ── Header / navigation ───────────────────────────────────────────────────
-  'nav.brand': 'MPPT Monitoring',
   'nav.projects': 'Projects',
   'nav.administration': 'Administration',
   'nav.changePassword': 'Change password',
@@ -180,6 +179,8 @@ export const en: Dictionary = {
   'login.usernamePlaceholder': 'first.last',
   'login.showPassword': 'Show password',
   'login.hidePassword': 'Hide password',
+  'brand.tagline': 'Energy monitoring for data-collection stations',
+  'brand.solutionBy': 'An Orange Traffic solution',
   'login.designedBy': 'Designed by',
   'projects.pageTitle': 'Your projects',
   'projects.pageSubtitle': 'Select a project to open its monitoring view.',

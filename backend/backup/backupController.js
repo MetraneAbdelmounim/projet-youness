@@ -89,7 +89,7 @@ module.exports = {
     const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
 
     res.setHeader('Content-Type', 'application/octet-stream');
-    res.setHeader('Content-Disposition', `attachment; filename="infrapulse-${stamp}.bkp"`);
+    res.setHeader('Content-Disposition', `attachment; filename="ot-enerpulse-${stamp}.bkp"`);
     return res.status(200).send(gz);
   }),
 

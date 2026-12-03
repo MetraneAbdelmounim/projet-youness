@@ -29,7 +29,7 @@ export class BackupService {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `infrapulse-${stamp}.bkp`;
+    link.download = `ot-enerpulse-${stamp}.bkp`;
     link.click();
     URL.revokeObjectURL(url);
   }

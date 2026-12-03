@@ -96,7 +96,7 @@ docker compose logs --tail=40 app
 Look for the licence line and the schedule line:
 
 ```
-🔑 Licence: Innovation MI8 — expires ...
+🔑 Licence: Orange Traffic — expires ...
 🕒 Scheduled: alerts "*/15 * * * *", nightly restart "0 0 * * *" (America/Montreal)
 Server running at http://0.0.0.0:5000
 ```
@@ -215,7 +215,7 @@ If it has expired, issue a fresh one from the machine holding the signing key
 and upload it in **Administration → Licence**:
 
 ```powershell
-node tools/licence-issue.js --customer "Innovation MI8" --months 12 --stations 100
+node tools/licence-issue.js --customer "Orange Traffic" --months 12 --stations 100
 ```
 
 ---

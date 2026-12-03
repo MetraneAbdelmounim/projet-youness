@@ -2,7 +2,7 @@
 /**
  * Issues a signed licence file.
  *
- *   node tools/licence-issue.js --customer "Innovation MI8" --months 12
+ *   node tools/licence-issue.js --customer "Orange Traffic" --months 12
  *   node tools/licence-issue.js --customer "Client X" --expires 2027-01-31 --stations 50
  *
  * Options:

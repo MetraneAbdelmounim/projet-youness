@@ -4,10 +4,9 @@
 
     <!-- Brand -->
     <button type="button" (click)="home()" class="flex items-center gap-3">
-      <img src="assets/images/logo.png" alt="" class="h-8 w-auto dark:brightness-0 dark:invert" />
-      <span class="hidden text-sm font-semibold tracking-tight text-ink sm:block">
-        {{ 'nav.brand' | t }}
-      </span>
+      <!-- No wordmark beside it: the logo already carries the name. -->
+      <img src="assets/images/logo.png" alt="OT EnerPulse" class="h-8 w-auto dark:hidden" />
+      <img src="assets/images/white-logo.png" alt="OT EnerPulse" class="hidden h-8 w-auto dark:block" />
     </button>
 
     <!-- Primary navigation -->

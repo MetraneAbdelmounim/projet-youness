@@ -27,7 +27,7 @@ v2 serves nothing until a signed licence is installed.
 ```powershell
 cd backend
 node tools/licence-keygen.js        # once ever — back up config\licence-private-key.pem
-node tools/licence-issue.js --customer "Innovation MI8" --months 12 --stations 100
+node tools/licence-issue.js --customer "Orange Traffic" --months 12 --stations 100
 node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"   # JWT secret
 ```
 

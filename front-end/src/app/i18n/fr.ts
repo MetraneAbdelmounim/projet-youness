@@ -45,7 +45,6 @@ export const fr = {
   'common.genericError': 'Une erreur est survenue !',
 
   // ── Header / navigation ───────────────────────────────────────────────────
-  'nav.brand': 'Supervision MPPT',
   'nav.projects': 'Projets',
   'nav.administration': 'Administration',
   'nav.changePassword': 'Changer le mot de passe',
@@ -182,6 +181,8 @@ export const fr = {
   'login.usernamePlaceholder': 'prenom.nom',
   'login.showPassword': 'Afficher le mot de passe',
   'login.hidePassword': 'Masquer le mot de passe',
+  'brand.tagline': 'Supervision énergétique des stations de collecte',
+  'brand.solutionBy': 'Une solution Orange Traffic',
   'login.designedBy': 'Conçu par',
   'projects.pageTitle': 'Vos projets',
   'projects.pageSubtitle': 'Sélectionnez un projet pour accéder à sa supervision.',

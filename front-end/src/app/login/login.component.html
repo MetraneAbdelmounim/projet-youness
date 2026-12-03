@@ -41,8 +41,10 @@
     <div class="w-full max-w-sm">
 
       <div class="mb-8 flex items-center justify-between">
-        <img src="assets/images/logo.png" alt="Innovation MI8"
-             class="h-10 w-auto dark:brightness-0 dark:invert" />
+        <img src="assets/images/logo.png" alt="OT EnerPulse"
+             class="h-10 w-auto dark:hidden" />
+        <img src="assets/images/white-logo.png" alt="OT EnerPulse"
+             class="hidden h-10 w-auto dark:block" />
         <div class="flex items-center gap-2">
           <app-language-toggle></app-language-toggle>
           <app-theme-toggle></app-theme-toggle>
@@ -90,14 +92,21 @@
         </button>
       </form>
 
-      <!-- "Innovation MI8" here is the deployment's own branding, not a
-           copyright claim over the software — the © was moved off them, since
-           they are a customer of the platform rather than its publisher. -->
-      <p class="mt-10 text-center text-xs text-ink-muted">
-        Innovation MI8 · Supervision MPPT
-        <br />
-        {{ 'login.designedBy' | t }} <span class="font-semibold text-ink-secondary">Younès Berayeteb</span>
-      </p>
+      <!-- The operator's own branding, not a copyright claim over the
+           software: they run the platform rather than publish it. -->
+      <div class="mt-10 text-center">
+        <p class="text-xs text-ink-muted">{{ 'brand.tagline' | t }}</p>
+
+        <p class="mt-3 flex items-center justify-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-secondary">
+          <span class="h-0.5 w-4 rounded-full bg-[#D45F00]" aria-hidden="true"></span>
+          {{ 'brand.solutionBy' | t }}
+          <span class="h-0.5 w-4 rounded-full bg-[#D45F00]" aria-hidden="true"></span>
+        </p>
+
+        <p class="mt-4 text-xs text-ink-muted">
+          {{ 'login.designedBy' | t }} <span class="font-semibold text-ink-secondary">Younès Berayeteb</span>
+        </p>
+      </div>
     </div>
   </div>
 </div>

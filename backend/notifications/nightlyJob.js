@@ -73,7 +73,7 @@ async function runNightlyRestart() {
 
   await mailer.send({
     to: admins.map((a) => a.email),
-    subject: `InfraPulse — Redémarrage nocturne · ${succeeded}/${results.length} réussi(s)`,
+    subject: `OT EnerPulse — Redémarrage nocturne · ${succeeded}/${results.length} réussi(s)`,
     html: mailer.layout({
       accent: failed ? 'warn' : 'good',
       title: 'Rapport de redémarrage nocturne',

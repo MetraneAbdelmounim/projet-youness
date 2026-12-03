@@ -120,7 +120,7 @@ is not enough to mint a licence.
 | Role | Who | Where it lives |
 |---|---|---|
 | **Vendor** — issues licences | You, the publisher | `VENDOR_NAME` env var |
-| **Licensee** — runs the install | The customer, e.g. Innovation MI8 | `customer` field inside the signed licence |
+| **Licensee** — runs the install | The customer, e.g. Orange Traffic | `customer` field inside the signed licence |
 
 The UI reads the licensee from the licence itself, so it is always accurate and
 cannot be edited in the browser. The vendor comes from `VENDOR_NAME` and is what
@@ -128,10 +128,13 @@ the licence screen points at for renewals. Leave `VENDOR_NAME` empty and the UI
 falls back to "votre fournisseur" rather than naming the wrong party — a
 customer must never be told to contact themselves to renew.
 
-> Note: "Innovation MI8" appears in the page title, login footer, logo asset and
-> email subjects as the **first customer's** branding. That is deliberate for
-> this deployment. Onboarding a second customer means changing those strings —
-> they are not yet driven by configuration.
+> Note: the product is branded **OT EnerPulse**, "a solution by Orange
+> Traffic" — in the page title, the logo and favicon, the login footer, the
+> email header and every mail subject. That branding is hard-coded, not driven
+> by configuration, so onboarding a second customer means changing those
+> strings and replacing `src/assets/images/logo.png`, `white-logo.png` and
+> `src/favicon.ico`. The licensee named on the licence screen is separate: it
+> comes from the signed licence and needs no code change.
 
 ### One-time setup (vendor side)
 
@@ -147,7 +150,7 @@ Losing it means never being able to issue another licence for this build.
 ### Issuing a licence
 
 ```bash
-node tools/licence-issue.js --customer "Innovation MI8" --months 12
+node tools/licence-issue.js --customer "Orange Traffic" --months 12
 node tools/licence-issue.js --customer "Client X" --expires 2027-01-31 --stations 50
 ```
 

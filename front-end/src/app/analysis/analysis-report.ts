@@ -73,25 +73,48 @@ function num(value: number | null | undefined, decimals = 1): string {
   return Number(value).toFixed(decimals);
 }
 
+/** The logo, ready to draw, with the proportions it must keep. */
+interface Logo {
+  data: string;
+  /** width / height, so the header can scale it without distorting it. */
+  ratio: number;
+}
+
 /**
- * Loads the logo as a data URL.
+ * Loads the logo as a data URL, with its natural proportions.
  *
  * jsPDF cannot fetch a path on its own — passing 'assets/images/logo.png'
  * silently produced no image, which is why the old header had a blank square
  * where the mark should be. Returns null rather than throwing: a missing logo
  * must not cost the operator their report.
+ *
+ * The aspect ratio is measured rather than assumed. The header used to draw
+ * into a fixed 22×12 box, which squashed the wordmark the moment the brand's
+ * artwork stopped being roughly square.
  */
-async function loadLogo(url: string): Promise<string | null> {
+async function loadLogo(url: string): Promise<Logo | null> {
   try {
     const response = await fetch(url);
     if (!response.ok) return null;
     const blob = await response.blob();
-    return await new Promise<string | null>((resolve) => {
+
+    const data = await new Promise<string | null>((resolve) => {
       const reader = new FileReader();
       reader.onloadend = () => resolve(typeof reader.result === 'string' ? reader.result : null);
       reader.onerror = () => resolve(null);
       reader.readAsDataURL(blob);
     });
+    if (!data) return null;
+
+    const ratio = await new Promise<number>((resolve) => {
+      const image = new Image();
+      image.onload = () => resolve(image.naturalHeight ? image.naturalWidth / image.naturalHeight : 1);
+      // A ratio of 1 is wrong for this artwork, but it is a drawable fallback.
+      image.onerror = () => resolve(1);
+      image.src = data;
+    });
+
+    return { data, ratio };
   } catch {
     return null;
   }
@@ -106,23 +129,27 @@ function setText(doc: jsPDF, colour: RGB): void {
 }
 
 /** The brand band repeated at the top of every page. */
-function drawHeader(doc: jsPDF, projectName: string, logo: string | null, i18n: I18nService): void {
+function drawHeader(doc: jsPDF, projectName: string, logo: Logo | null, i18n: I18nService): void {
   setFill(doc, BRAND);
   doc.rect(0, 0, PAGE.width, HEADER_HEIGHT, 'F');
 
   let textLeft = MARGIN;
 
   if (logo) {
-    // White plate behind the mark: the logo is dark and would disappear on the
-    // brand fill.
+    // White plate behind the mark: the logo is drawn for light backgrounds and
+    // would lose its contrast on the brand fill.
+    const height = 11;
+    const width = height * logo.ratio;
+    const padding = 2.5;
+
     setFill(doc, WHITE);
-    doc.roundedRect(MARGIN, 5, 26, 16, 2, 2, 'F');
+    doc.roundedRect(MARGIN, 5, width + padding * 2, 16, 2, 2, 'F');
     try {
-      doc.addImage(logo, 'PNG', MARGIN + 2, 7, 22, 12, undefined, 'FAST');
+      doc.addImage(logo.data, 'PNG', MARGIN + padding, 7.5, width, height, undefined, 'FAST');
     } catch {
       /* An unreadable image must not abort the report. */
     }
-    textLeft = MARGIN + 32;
+    textLeft = MARGIN + width + padding * 2 + 6;
   }
 
   setText(doc, WHITE);
